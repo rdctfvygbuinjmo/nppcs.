@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Prebuilt PCs — NP PCS</title>
+<meta name="description" content="Shop hand-assembled premium gaming PCs from NP PCS. All prices in Thai Baht, 1-year warranty included."/>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+<style>
+.pc-layout{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border-radius:var(--radius)}
+.pc-photo{background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:44px;min-height:340px}
+.pc-photo img{max-width:340px;transition:transform .75s ease}
+.pc-card-wrap:hover .pc-photo img{transform:scale(1.04)}
+.pc-info{padding:44px;border-left:1px solid var(--border);background:var(--card);display:flex;flex-direction:column;gap:0;justify-content:center}
+.specs-btn{width:100%;background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:11px 16px;font-size:13px;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:all .2s;margin-bottom:0}
+.specs-btn:hover{border-color:rgba(200,151,62,.35);color:var(--text)}
+.specs-panel{display:none;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:10px}
+.specs-panel.open{display:block}
+.chevron{transition:transform .2s}
+.chevron.open{transform:rotate(180deg)}
+@media(max-width:700px){.pc-layout{grid-template-columns:1fr}.pc-info{border-left:none;border-top:1px solid var(--border)}}
+</style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/><line x1="20" y1="9" x2="22" y2="9"/><line x1="20" y1="14" x2="22" y2="14"/><line x1="2" y1="9" x2="4" y2="9"/><line x1="2" y1="14" x2="4" y2="14"/></svg>
+      NP PCS
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="prebuilts.html" class="active">Prebuilt PCs</a>
+      <a href="compatibility.html">Compatibility</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-right">
+      <a href="admin.html" class="btn-admin" style="width:auto;padding:0 14px;gap:7px;font-size:13px;font-family:'Inter',sans-serif">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Admin
+      </a>
+      <a href="prebuilts.html" class="btn-shop">Shop Now</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ PAGE HEADER ══ -->
+<div class="container" style="padding-top:80px;padding-bottom:52px;text-align:center">
+  <div class="tag" style="margin:0 auto 20px"><span class="tag-dot"></span>Hand-Assembled in Thailand</div>
+  <h1 style="font-size:52px;font-weight:700;letter-spacing:-.02em;margin-bottom:16px">
+    Prebuilt <span class="glow">Gallery</span>
+  </h1>
+  <p style="color:var(--muted);font-size:18px;max-width:500px;margin:0 auto;line-height:1.7">
+    Every machine is built, tested, and tuned by hand. Plug in and play — no compromises.
+  </p>
+</div>
+
+<!-- ══ PC CARDS ══ -->
+<div class="container" style="padding-bottom:80px">
+
+  <!-- THE COPPER KING -->
+  <article class="card card-hover pc-card-wrap" style="overflow:hidden;margin-bottom:32px">
+    <div class="pc-layout">
+      <div class="pc-photo">
+        <img src="assets/copper-king.png" alt="The Copper King"/>
+      </div>
+      <div class="pc-info">
+        <span class="badge" style="display:inline-block;width:fit-content;margin-bottom:18px">Mid-Range</span>
+        <h2 style="font-size:26px;font-weight:600;letter-spacing:-.015em;margin-bottom:10px">The Copper King</h2>
+        <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:22px">
+          Where mainstream power meets RGB royalty. Built for buttery-smooth 1080p and sharp 1440p gaming, with whisper-quiet operation and full ARGB lighting throughout.
+        </p>
+
+        <!-- Highlights -->
+        <div style="margin-bottom:22px">
+          <div class="check-item">
+            <div class="check-icon"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+            1080p &amp; 1440p gaming ready
+          </div>
+          <div class="check-item">
+            <div class="check-icon"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+            Full ARGB lighting throughout
+          </div>
+          <div class="check-item">
+            <div class="check-icon"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+            240mm AIO — quiet under full load
+          </div>
+          <div class="check-item">
+            <div class="check-icon"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+            Windows 11 Home ready
+          </div>
+        </div>
+
+        <!-- Specs accordion -->
+        <button class="specs-btn" id="specs-btn-1" onclick="toggleSpecs('specs-1','chevron-1','specs-btn-1')">
+          <span id="specs-btn-1-text">View Full Specifications</span>
+          <svg id="chevron-1" class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="specs-panel" id="specs-1">
+          <div style="background:var(--card2)">
+            <div class="spec-row"><div class="spec-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></div><div><div class="spec-lbl">CPU</div><div class="spec-val">AMD Ryzen 5 7600X</div></div></div>
+            <div class="spec-row"><div class="spec-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><div><div class="spec-lbl">GPU</div><div class="spec-val">AMD Radeon RX 7700 XT 12GB</div></div></div>
+            <div class="spec-row"><div class="spec-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 19v-3"/><path d="M10 19v-3"/><path d="M14 19v-3"/><path d="M18 19v-3"/><rect x="2" y="7" width="20" height="9" rx="2"/></svg></div><div><div class="spec-lbl">RAM</div><div class="spec-val">32GB DDR5-5200 (2×16GB)</div></div></div>
+            <div class="spec-row"><div class="spec-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div><div><div class="spec-lbl">Storage</div><div class="spec-val">1TB NVMe PCIe 4.0 SSD</div></div></div>
+            <div class="spec-row"><div class="spec-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></div><div><div class="spec-lbl">Motherboard</div><div class="spec-val">MSI MAG B650 TOMAHAWK</div></div></div>
+            <div class="spec-row"><div class="spec-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div><div class="spec-lbl">PSU</div><div class="spec-val">750W 80+ Gold Semi-Modular</div></div></div>
+            <div class="spec-row"><div class="spec-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></div><div><div class="spec-lbl">Cooling</div><div class="spec-val">240mm AIO Liquid Cooler (ARGB)</div></div></div>
+            <div class="spec-row"><div class="spec-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg></div><div><div class="spec-lbl">Case</div><div class="spec-val">Lian Li Lancool 216 ATX (Mesh)</div></div></div>
+          </div>
+        </div>
+
+        <!-- Price + CTA -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:24px;padding-top:24px;border-top:1px solid var(--border);flex-wrap:wrap;gap:14px">
+          <div>
+            <div class="label" style="margin-bottom:4px">Price</div>
+            <div style="font-size:38px;font-weight:700;font-family:monospace;color:var(--primary)">฿39,000</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('The Copper King','฿39,000')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            Buy Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <p class="mono muted" style="text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-top:40px;opacity:.5">
+    All systems include a 1-year warranty · Prices in Thai Baht (THB) · Delivery available nationwide
+  </p>
+</div>
+
+<!-- ══ BUY MODAL ══ -->
+<div class="overlay" id="buy-overlay" onclick="overlayClick(event)">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal()">✕</button>
+
+    <!-- Form view -->
+    <div id="modal-form">
+      <div style="margin-bottom:24px">
+        <div class="label" style="margin-bottom:4px">Enquire About</div>
+        <h3 id="modal-title" style="font-size:20px;font-weight:600;margin-bottom:6px">The Copper King</h3>
+        <div id="modal-price" style="font-size:15px;color:var(--primary);font-family:monospace"></div>
+      </div>
+      <div class="err-box" id="form-err"></div>
+      <div style="margin-bottom:18px">
+        <label class="field-label" for="inp-name">Full Name</label>
+        <input type="text" id="inp-name" placeholder="e.g. Somchai Jaidee"/>
+      </div>
+      <div style="margin-bottom:18px">
+        <label class="field-label" for="inp-phone">Phone Number</label>
+        <input type="tel" id="inp-phone" placeholder="e.g. 081-234-5678"/>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.65">
+        Submit your details and our team will call you within 24 hours to confirm your order and arrange payment.
+      </p>
+      <button class="btn btn-primary btn-block" id="submit-btn" onclick="submitEnquiry()">Submit Enquiry</button>
+    </div>
+
+    <!-- Success view -->
+    <div id="modal-success" style="display:none;text-align:center;padding:12px 0">
+      <div style="width:60px;height:60px;border-radius:50%;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.28);display:flex;align-items:center;justify-content:center;margin:0 auto 20px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3 style="font-size:20px;font-weight:600;margin-bottom:10px">Enquiry Received!</h3>
+      <p style="font-size:14px;color:var(--muted);line-height:1.65">We'll call you within 24 hours to confirm your order and arrange everything.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<div class="footer-wrap">
+  <div class="footer">
+    <div class="footer-logo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>NP PCS</div>
+    <div class="footer-links"><a href="prebuilts.html">Prebuilt PCs</a><a href="compatibility.html">Compatibility</a><a href="about.html">About</a></div>
+    <div class="footer-copy">© 2026 NP PCS — Thailand</div>
+  </div>
+</div>
+
+<script>
+/* ── Specs accordion ── */
+function toggleSpecs(panelId, chevronId, btnId) {
+  var panel = document.getElementById(panelId);
+  var chev  = document.getElementById(chevronId);
+  var txt   = document.getElementById(btnId + '-text');
+  var open  = panel.classList.toggle('open');
+  chev.classList.toggle('open', open);
+  txt.textContent = open ? 'Hide Specifications' : 'View Full Specifications';
+}
+
+/* ── Buy modal ── */
+var currentPC = '';
+function openModal(name, price) {
+  currentPC = name;
+  document.getElementById('modal-title').textContent = name;
+  document.getElementById('modal-price').textContent = price;
+  document.getElementById('modal-form').style.display = '';
+  document.getElementById('modal-success').style.display = 'none';
+  document.getElementById('form-err').style.display = 'none';
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-phone').value = '';
+  document.getElementById('buy-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('buy-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function overlayClick(e) { if (e.target === document.getElementById('buy-overlay')) closeModal(); }
+
+function saveEnquiryLocally(name, phone, pc) {
+  var KEY = 'np_admin_enq';
+  var existing = [];
+  try { existing = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(_) {}
+  existing.push({ name: name, phone: phone, pc: pc, ts: Date.now() });
+  try { localStorage.setItem(KEY, JSON.stringify(existing)); } catch(_) {}
+}
+
+async function submitEnquiry() {
+  var name  = document.getElementById('inp-name').value.trim();
+  var phone = document.getElementById('inp-phone').value.trim();
+  var err   = document.getElementById('form-err');
+  if (!name || !phone) {
+    err.textContent = 'Please fill in both fields.';
+    err.style.display = 'block';
+    return;
+  }
+  var btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  err.style.display = 'none';
+
+  /* Always save to localStorage so the admin panel receives it */
+  saveEnquiryLocally(name, phone, currentPC);
+
+  /* Also try the API (works on the hosted/Replit version) */
+  try {
+    await fetch('/api/enquiries', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ pcName: currentPC, fullName: name, phone: phone })
+    });
+  } catch (_) { /* silent — localStorage already captured it */ }
+
+  /* Show success regardless */
+  document.getElementById('modal-form').style.display = 'none';
+  document.getElementById('modal-success').style.display = '';
+
+  btn.disabled = false; btn.textContent = 'Submit Enquiry';
+}
+</script>
+</body>
+</html>

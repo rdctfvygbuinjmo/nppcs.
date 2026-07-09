@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Admin — NP PCS</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+<style>
+body{min-height:100vh}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{width:100%;max-width:420px}
+.lock-icon{width:70px;height:70px;border-radius:16px;background:var(--primary-dim);border:1px solid rgba(200,151,62,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 24px}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:48px;font-family:'JetBrains Mono',monospace;letter-spacing:.05em}
+.pw-toggle{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center;transition:color .2s}
+.pw-toggle:hover{color:var(--text)}
+/* Dashboard */
+.dash-wrap{display:none;min-height:100vh;padding-bottom:60px}
+.dash-wrap.show{display:block}
+.login-wrap.hide{display:none}
+.top-bar{background:rgba(13,13,13,.96);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(18px)}
+.top-bar-logo{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.top-bar-right{display:flex;align-items:center;gap:12px}
+.logout-btn{display:flex;align-items:center;gap:7px;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--muted);background:none;border:1px solid var(--border);border-radius:6px;padding:6px 14px;cursor:pointer;transition:all .2s}
+.logout-btn:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.5);animation:pulse 2s infinite}
+/* Tabs */
+.tabs{display:flex;gap:2px;padding:6px;background:var(--card);border:1px solid var(--border);border-radius:8px;width:fit-content}
+.tab-btn{padding:8px 20px;border-radius:6px;border:none;background:none;color:var(--muted);font-size:13px;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;white-space:nowrap}
+.tab-btn.active{background:rgba(200,151,62,.12);color:var(--primary);border:1px solid rgba(200,151,62,.2)}
+/* PC cards */
+.pc-item{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:20px;display:flex;align-items:flex-start;gap:16px;transition:border-color .2s}
+.pc-item:hover{border-color:rgba(200,151,62,.22)}
+.pc-thumb{width:64px;height:64px;border-radius:6px;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.pc-thumb img{width:100%;height:100%;object-fit:contain}
+.action-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;border:1px solid var(--border);background:none;color:var(--muted);font-size:12px;font-family:'JetBrains Mono',monospace;cursor:pointer;transition:all .2s}
+.action-btn:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+.action-btn.danger:hover{color:var(--red);border-color:rgba(248,113,113,.3)}
+.action-btn.primary{background:var(--primary);color:#0d0d0d;border-color:var(--primary)}
+.action-btn.primary:hover{opacity:.87}
+/* Form modal */
+.fm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:200;align-items:flex-start;justify-content:center;padding:24px;overflow-y:auto}
+.fm-overlay.open{display:flex}
+.fm-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:36px;width:100%;max-width:640px;margin:auto;position:relative}
+.fm-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:6px;border:1px solid var(--border);background:none;color:var(--muted);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:monospace;transition:all .2s}
+.fm-close:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+.fm-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fm-full{grid-column:1/-1}
+textarea.fm-textarea{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:11px 14px;font-size:13px;color:var(--text);font-family:'Inter',sans-serif;width:100%;outline:none;resize:vertical;min-height:80px;transition:border-color .2s}
+textarea.fm-textarea:focus{border-color:rgba(200,151,62,.55)}
+.fm-label{display:block;font-size:10px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px}
+.spec-row-fm{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+.icon-sel{background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:9px 10px;font-size:12px;color:var(--text);font-family:'Inter',sans-serif;outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;width:120px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid rgba(74,222,128,.3);border-radius:8px;padding:14px 20px;font-size:13px;font-family:'JetBrains Mono',monospace;color:var(--green);box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:8px}
+.toast.show{transform:translateY(0);opacity:1}
+/* Enquiries */
+.enq-row{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.enq-avatar{width:36px;height:36px;border-radius:50%;background:var(--primary-dim);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+/* Settings */
+.settings-grid{display:grid;gap:18px}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div class="login-wrap" id="login-wrap">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:32px">
+      <div class="lock-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h1 style="font-size:22px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px">Admin Command Center</h1>
+      <p class="mono muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.12em">NP PCS // Restricted Access</p>
+    </div>
+
+    <div class="card" style="padding:32px">
+      <label class="fm-label" for="pw-inp" style="margin-bottom:8px">Admin Password</label>
+      <div class="pw-wrap" style="margin-bottom:16px">
+        <input type="password" id="pw-inp" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')doLogin()"/>
+        <button class="pw-toggle" onclick="togglePw()" id="pw-toggle-btn" title="Show / hide">
+          <svg id="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+
+      <div class="err-box" id="login-err" style="margin-bottom:16px">Incorrect password. Access denied.</div>
+
+      <button class="btn btn-primary btn-block" id="login-btn" onclick="doLogin()">Access Command Center</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div class="dash-wrap" id="dash-wrap">
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="top-bar-logo">
+      <div class="status-dot"></div>
+      NP PCS Admin
+    </div>
+    <div class="top-bar-right">
+      <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--muted)">AUTHENTICATED</span>
+      <button class="logout-btn" onclick="doLogout()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+    </div>
+  </div>
+
+  <div class="container" style="padding-top:36px;max-width:900px">
+
+    <!-- Tabs -->
+    <div class="tabs" style="margin-bottom:28px">
+      <button class="tab-btn active" id="tab-pcs" onclick="switchTab('pcs')">Prebuilt PCs</button>
+      <button class="tab-btn" id="tab-enq" onclick="switchTab('enq')">Enquiries</button>
+      <button class="tab-btn" id="tab-settings" onclick="switchTab('settings')">Site Settings</button>
+    </div>
+
+    <!-- ── TAB: PREBUILT PCS ── -->
+    <div id="panel-pcs">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <div>
+          <div class="label" style="margin-bottom:4px">Prebuilt PCs</div>
+          <p style="font-size:13px;color:var(--muted)">Manage the PCs shown in the shop gallery.</p>
+        </div>
+        <button class="action-btn primary" onclick="openForm(null)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add New PC
+        </button>
+      </div>
+      <div id="pc-list" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+
+    <!-- ── TAB: ENQUIRIES ── -->
+    <div id="panel-enq" style="display:none">
+      <div style="margin-bottom:20px">
+        <div class="label" style="margin-bottom:4px">Customer Enquiries</div>
+        <p style="font-size:13px;color:var(--muted)">Customers who submitted buy enquiries from the shop page.</p>
+      </div>
+      <div id="enq-list" style="display:flex;flex-direction:column;gap:10px">
+        <p class="mono muted" style="font-size:12px;text-align:center;padding:40px 0">No enquiries yet — they'll appear here once customers submit the buy form.</p>
+      </div>
+    </div>
+
+    <!-- ── TAB: SETTINGS ── -->
+    <div id="panel-settings" style="display:none">
+      <div style="margin-bottom:20px">
+        <div class="label" style="margin-bottom:4px">Site Settings</div>
+        <p style="font-size:13px;color:var(--muted)">Edit text content shown across the site.</p>
+      </div>
+      <div class="card" style="padding:28px">
+        <div class="settings-grid">
+          <div>
+            <label class="fm-label">Admin Password</label>
+            <div style="display:flex;gap:10px">
+              <input type="password" id="new-pw" placeholder="New password" style="flex:1"/>
+              <button class="btn btn-outline btn-sm" onclick="changePw()">Change</button>
+            </div>
+          </div>
+          <div class="gold-line" style="margin:8px 0"></div>
+          <div>
+            <label class="fm-label">Contact Phone / LINE</label>
+            <input type="text" id="set-phone" placeholder="e.g. 081-234-5678"/>
+          </div>
+          <div>
+            <label class="fm-label">Contact Email</label>
+            <input type="text" id="set-email" placeholder="e.g. hello@nppcs.com"/>
+          </div>
+          <div style="margin-top:8px">
+            <button class="btn btn-primary btn-sm" onclick="saveSettings()">Save Settings</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ PC FORM MODAL ══ -->
+<div class="fm-overlay" id="fm-overlay" onclick="fmOverlayClick(event)">
+  <div class="fm-card">
+    <button class="fm-close" onclick="closeForm()">✕</button>
+    <h3 id="fm-title" style="font-size:18px;font-weight:600;margin-bottom:24px">Add PC</h3>
+
+    <div class="fm-grid" style="margin-bottom:16px">
+      <div class="fm-full">
+        <label class="fm-label">PC Name *</label>
+        <input type="text" id="fm-name" placeholder="The Copper King"/>
+      </div>
+      <div class="fm-full">
+        <label class="fm-label">Tagline</label>
+        <input type="text" id="fm-tagline" placeholder="Where mainstream power meets RGB royalty."/>
+      </div>
+      <div>
+        <label class="fm-label">Price (฿) *</label>
+        <input type="number" id="fm-price" placeholder="39000" min="0"/>
+      </div>
+      <div>
+        <label class="fm-label">Badge</label>
+        <select id="fm-badge">
+          <option value="">No badge</option>
+          <option>Budget</option>
+          <option>Mid-Range</option>
+          <option>High-End</option>
+          <option>Enthusiast</option>
+          <option>Limited Edition</option>
+          <option>Sale</option>
+        </select>
+      </div>
+      <div class="fm-full">
+        <label class="fm-label">Image path or URL</label>
+        <input type="text" id="fm-image" placeholder="assets/copper-king.png"/>
+        <p style="font-size:11px;color:var(--muted);margin-top:6px;font-family:monospace">Use <code>assets/filename.png</code> for images uploaded to the site, or paste a full URL.</p>
+      </div>
+      <div class="fm-full" id="img-preview-wrap" style="display:none">
+        <img id="img-preview" src="" alt="Preview" style="max-height:120px;max-width:260px;border-radius:6px;border:1px solid var(--border);object-fit:contain"/>
+      </div>
+    </div>
+
+    <!-- Highlights -->
+    <div style="margin-bottom:18px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <label class="fm-label" style="margin-bottom:0">Highlights</label>
+        <button type="button" class="action-btn" style="padding:4px 10px;font-size:11px" onclick="addHighlight()">+ Add</button>
+      </div>
+      <div id="hl-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+
+    <!-- Specs -->
+    <div style="margin-bottom:24px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <label class="fm-label" style="margin-bottom:0">Specs</label>
+        <button type="button" class="action-btn" style="padding:4px 10px;font-size:11px" onclick="addSpec()">+ Add Row</button>
+      </div>
+      <div style="font-size:10px;font-family:monospace;color:var(--muted);margin-bottom:8px;display:grid;grid-template-columns:120px 100px 1fr 28px;gap:8px;padding:0 2px">
+        <span>COMPONENT</span><span>LABEL</span><span>VALUE</span><span></span>
+      </div>
+      <div id="spec-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary btn-sm" onclick="saveForm()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save PC
+      </button>
+      <button class="btn btn-outline btn-sm" onclick="closeForm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DELETE CONFIRM MODAL ══ -->
+<div class="fm-overlay" id="del-overlay" onclick="delOverlayClick(event)">
+  <div class="fm-card" style="max-width:380px">
+    <h3 style="font-size:18px;font-weight:600;margin-bottom:10px">Delete PC?</h3>
+    <p id="del-name-txt" style="font-size:14px;color:var(--muted);margin-bottom:24px"></p>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-sm" style="background:var(--red);color:#fff;border:none" onclick="confirmDelete()">Delete</button>
+      <button class="btn btn-outline btn-sm" onclick="closeDelete()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toast-msg">Saved!</span>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   STORAGE KEYS
+══════════════════════════════════════════ */
+var KEY_AUTH  = 'np_admin_auth';
+var KEY_PCS   = 'np_admin_pcs';
+var KEY_ENQ   = 'np_admin_enq';
+var KEY_PW    = 'np_admin_pw';
+var KEY_SETS  = 'np_admin_sets';
+var DEFAULT_PW = 'NPadmin558';
+
+/* ══════════════════════════════════════════
+   INITIAL DATA — the Copper King preloaded
+══════════════════════════════════════════ */
+var DEFAULT_PCS = [
+  {
+    id: 1,
+    active: true,
+    name: 'The Copper King',
+    tagline: 'Where mainstream power meets RGB royalty.',
+    price: 39000,
+    badge: 'Mid-Range',
+    image: 'assets/copper-king.png',
+    highlights: [
+      '1080p & 1440p gaming ready',
+      'Full ARGB lighting throughout',
+      '240mm AIO — quiet under full load',
+      'Windows 11 Home ready',
+    ],
+    specs: [
+      {icon:'🖥', label:'CPU',         value:'AMD Ryzen 5 7600X'},
+      {icon:'🎮', label:'GPU',         value:'AMD Radeon RX 7700 XT 12GB'},
+      {icon:'💾', label:'RAM',         value:'32GB DDR5-5200 (2×16GB)'},
+      {icon:'💽', label:'Storage',     value:'1TB NVMe PCIe 4.0 SSD'},
+      {icon:'📋', label:'Motherboard', value:'MSI MAG B650 TOMAHAWK'},
+      {icon:'⚡', label:'PSU',         value:'750W 80+ Gold Semi-Modular'},
+      {icon:'❄️', label:'Cooling',     value:'240mm AIO Liquid Cooler (ARGB)'},
+      {icon:'📦', label:'Case',        value:'Lian Li Lancool 216 ATX'},
+    ],
+  }
+];
+
+/* ══════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════ */
+function getPassword(){ return localStorage.getItem(KEY_PW) || DEFAULT_PW; }
+
+function doLogin(){
+  var pw = document.getElementById('pw-inp').value;
+  if(pw === getPassword()){
+    localStorage.setItem(KEY_AUTH,'1');
+    showDash();
+  } else {
+    document.getElementById('login-err').style.display='block';
+    document.getElementById('pw-inp').value='';
+    setTimeout(function(){ document.getElementById('login-err').style.display='none'; }, 3000);
+  }
+}
+function doLogout(){
+  localStorage.removeItem(KEY_AUTH);
+  document.getElementById('dash-wrap').classList.remove('show');
+  document.getElementById('login-wrap').classList.remove('hide');
+  document.getElementById('pw-inp').value='';
+}
+function showDash(){
+  document.getElementById('login-wrap').classList.add('hide');
+  document.getElementById('dash-wrap').classList.add('show');
+  loadPcs();
+  loadEnquiries();
+  loadSettings();
+}
+function togglePw(){
+  var inp=document.getElementById('pw-inp');
+  var ico=document.getElementById('eye-icon');
+  if(inp.type==='password'){
+    inp.type='text';
+    ico.innerHTML='<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  } else {
+    inp.type='password';
+    ico.innerHTML='<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+}
+
+/* auto-login if already authenticated */
+window.addEventListener('DOMContentLoaded', function(){
+  if(localStorage.getItem(KEY_AUTH)==='1') showDash();
+});
+
+/* ══════════════════════════════════════════
+   TABS
+══════════════════════════════════════════ */
+var TABS = ['pcs','enq','settings'];
+function switchTab(t){
+  TABS.forEach(function(id){
+    document.getElementById('tab-'+id).classList.toggle('active', id===t);
+    document.getElementById('panel-'+id).style.display = id===t ? '' : 'none';
+  });
+}
+
+/* ══════════════════════════════════════════
+   PC LIST
+══════════════════════════════════════════ */
+function getPcs(){
+  var raw=localStorage.getItem(KEY_PCS);
+  return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_PCS));
+}
+function savePcs(arr){ localStorage.setItem(KEY_PCS, JSON.stringify(arr)); }
+
+function loadPcs(){
+  var list = getPcs();
+  var el = document.getElementById('pc-list');
+  el.innerHTML = '';
+  if(!list.length){
+    el.innerHTML='<p class="mono muted" style="font-size:12px;text-align:center;padding:40px 0">No PCs yet — click "Add New PC" to create one.</p>';
+    return;
+  }
+  list.forEach(function(pc){
+    var div=document.createElement('div');
+    div.className='pc-item';
+    div.innerHTML=
+      '<div class="pc-thumb">'+
+        (pc.image ? '<img src="'+pc.image+'" alt="'+pc.name+'" onerror="this.style.display=\'none\'">' :
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>')+
+      '</div>'+
+      '<div style="flex:1;min-width:0">'+
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">'+
+          '<span style="font-size:15px;font-weight:600">'+pc.name+'</span>'+
+          (pc.badge ? '<span class="badge" style="font-size:10px">'+pc.badge+'</span>' : '')+
+          '<span style="font-size:11px;color:'+(pc.active?'var(--green)':'var(--muted)')+'">● '+(pc.active?'Active':'Inactive')+'</span>'+
+        '</div>'+
+        '<div style="font-size:13px;color:var(--muted);margin-bottom:6px">'+pc.tagline+'</div>'+
+        '<div style="font-family:monospace;font-size:14px;font-weight:600;color:var(--primary)">฿'+pc.price.toLocaleString()+'</div>'+
+      '</div>'+
+      '<div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0">'+
+        '<button class="action-btn" onclick="openForm('+pc.id+')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</button>'+
+        '<button class="action-btn danger" onclick="openDelete('+pc.id+')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Delete</button>'+
+        '<button class="action-btn" onclick="toggleActive('+pc.id+')" style="font-size:11px">'+(pc.active?'Deactivate':'Activate')+'</button>'+
+      '</div>';
+    el.appendChild(div);
+  });
+}
+
+function toggleActive(id){
+  var list=getPcs();
+  list=list.map(function(p){ return p.id===id ? Object.assign({},p,{active:!p.active}) : p; });
+  savePcs(list); loadPcs(); showToast('Status updated');
+}
+
+/* ══════════════════════════════════════════
+   PC FORM
+══════════════════════════════════════════ */
+var editingId=null;
+
+function openForm(id){
+  editingId=id;
+  var pc=null;
+  if(id!==null){ pc=getPcs().find(function(p){return p.id===id;}); }
+  document.getElementById('fm-title').textContent = id===null ? 'Add New PC' : 'Edit: '+pc.name;
+  document.getElementById('fm-name').value    = pc ? pc.name    : '';
+  document.getElementById('fm-tagline').value = pc ? pc.tagline : '';
+  document.getElementById('fm-price').value   = pc ? pc.price   : '';
+  document.getElementById('fm-badge').value   = pc ? (pc.badge||'') : '';
+  document.getElementById('fm-image').value   = pc ? (pc.image||'') : '';
+  updateImgPreview();
+  document.getElementById('fm-image').addEventListener('input', updateImgPreview);
+  /* Highlights */
+  var hls=pc ? pc.highlights : [''];
+  renderHighlights(hls);
+  /* Specs */
+  var specs=pc ? pc.specs : [{icon:'🖥',label:'CPU',value:''}];
+  renderSpecs(specs);
+  document.getElementById('fm-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  document.getElementById('fm-name').focus();
+}
+function closeForm(){
+  document.getElementById('fm-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function fmOverlayClick(e){ if(e.target===document.getElementById('fm-overlay')) closeForm(); }
+
+function updateImgPreview(){
+  var val=document.getElementById('fm-image').value.trim();
+  var w=document.getElementById('img-preview-wrap');
+  var img=document.getElementById('img-preview');
+  if(val){ w.style.display=''; img.src=val; } else { w.style.display='none'; }
+}
+
+function renderHighlights(arr){
+  var el=document.getElementById('hl-list');
+  el.innerHTML='';
+  arr.forEach(function(h,i){
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;gap:8px;align-items:center';
+    row.innerHTML='<input type="text" value="'+escH(h)+'" placeholder="e.g. 1080p gaming ready" style="flex:1" data-hl="'+i+'"/>'+
+      '<button type="button" onclick="removeHighlight('+i+')" style="background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;font-size:16px;line-height:1">×</button>';
+    el.appendChild(row);
+  });
+}
+function addHighlight(){
+  var inputs=document.querySelectorAll('[data-hl]');
+  var arr=Array.from(inputs).map(function(i){return i.value;});
+  arr.push('');
+  renderHighlights(arr);
+}
+function removeHighlight(i){
+  var inputs=document.querySelectorAll('[data-hl]');
+  var arr=Array.from(inputs).map(function(x){return x.value;}).filter(function(_,idx){return idx!==i;});
+  if(!arr.length) arr=[''];
+  renderHighlights(arr);
+}
+function getHighlights(){
+  return Array.from(document.querySelectorAll('[data-hl]')).map(function(i){return i.value.trim();}).filter(Boolean);
+}
+
+var ICONS=[
+  {emoji:'🖥',label:'CPU / Processor'},
+  {emoji:'🎮',label:'GPU / Graphics'},
+  {emoji:'💾',label:'RAM / Memory'},
+  {emoji:'💽',label:'Storage / SSD'},
+  {emoji:'📋',label:'Motherboard'},
+  {emoji:'⚡',label:'PSU / Power'},
+  {emoji:'❄️',label:'Cooling'},
+  {emoji:'📦',label:'Case'},
+  {emoji:'📦',label:'Other'},
+];
+function renderSpecs(arr){
+  var el=document.getElementById('spec-list');
+  el.innerHTML='';
+  arr.forEach(function(s,i){
+    var row=document.createElement('div');
+    row.style.cssText='display:grid;grid-template-columns:120px 1fr 1fr 28px;gap:8px;align-items:center';
+    var optHtml=ICONS.map(function(ic){ return '<option value="'+ic.emoji+'" '+(s.icon===ic.emoji?'selected':'')+'>'+ic.emoji+' '+ic.label+'</option>'; }).join('');
+    row.innerHTML=
+      '<select class="icon-sel" data-sp-icon="'+i+'">'+optHtml+'</select>'+
+      '<input type="text" value="'+escH(s.label)+'" placeholder="CPU" data-sp-label="'+i+'"/>'+
+      '<input type="text" value="'+escH(s.value)+'" placeholder="AMD Ryzen 5 7600X" data-sp-val="'+i+'"/>'+
+      '<button type="button" onclick="removeSpec('+i+')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0">×</button>';
+    el.appendChild(row);
+  });
+}
+function addSpec(){
+  var specs=getSpecs();
+  specs.push({icon:'🖥',label:'',value:''});
+  renderSpecs(specs);
+}
+function removeSpec(i){
+  var specs=getSpecs().filter(function(_,idx){return idx!==i;});
+  if(!specs.length) specs=[{icon:'🖥',label:'',value:''}];
+  renderSpecs(specs);
+}
+function getSpecs(){
+  var icons =Array.from(document.querySelectorAll('[data-sp-icon]')).map(function(s){return s.value;});
+  var labels=Array.from(document.querySelectorAll('[data-sp-label]')).map(function(i){return i.value;});
+  var vals  =Array.from(document.querySelectorAll('[data-sp-val]')).map(function(i){return i.value;});
+  return icons.map(function(_,i){ return {icon:icons[i],label:labels[i],value:vals[i]}; }).filter(function(s){return s.label||s.value;});
+}
+
+function saveForm(){
+  var name  = document.getElementById('fm-name').value.trim();
+  var price = parseInt(document.getElementById('fm-price').value)||0;
+  if(!name){ alert('Please enter a PC name.'); return; }
+  if(!price){ alert('Please enter a price.'); return; }
+  var pc={
+    name:  name,
+    tagline: document.getElementById('fm-tagline').value.trim(),
+    price: price,
+    badge: document.getElementById('fm-badge').value||null,
+    image: document.getElementById('fm-image').value.trim()||null,
+    highlights: getHighlights(),
+    specs: getSpecs(),
+    active: true,
+  };
+  var list=getPcs();
+  if(editingId===null){
+    pc.id = Date.now();
+    list.push(pc);
+  } else {
+    var old=list.find(function(p){return p.id===editingId;});
+    pc.id=editingId; pc.active=old?old.active:true;
+    list=list.map(function(p){ return p.id===editingId ? pc : p; });
+  }
+  savePcs(list);
+  closeForm();
+  loadPcs();
+  showToast(editingId===null ? 'PC added!' : 'PC saved!');
+}
+
+/* ══════════════════════════════════════════
+   DELETE
+══════════════════════════════════════════ */
+var deleteId=null;
+function openDelete(id){
+  deleteId=id;
+  var pc=getPcs().find(function(p){return p.id===id;});
+  document.getElementById('del-name-txt').textContent='Delete "'+pc.name+'"? This cannot be undone.';
+  document.getElementById('del-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeDelete(){ document.getElementById('del-overlay').classList.remove('open'); document.body.style.overflow=''; }
+function delOverlayClick(e){ if(e.target===document.getElementById('del-overlay')) closeDelete(); }
+function confirmDelete(){
+  var list=getPcs().filter(function(p){return p.id!==deleteId;});
+  savePcs(list); closeDelete(); loadPcs(); showToast('PC deleted');
+}
+
+/* ══════════════════════════════════════════
+   ENQUIRIES
+══════════════════════════════════════════ */
+function loadEnquiries(){
+  var raw=localStorage.getItem(KEY_ENQ);
+  var enqs=raw ? JSON.parse(raw) : [];
+  var el=document.getElementById('enq-list');
+  el.innerHTML='';
+  if(!enqs.length){
+    el.innerHTML='<p class="mono muted" style="font-size:12px;text-align:center;padding:40px 0">No enquiries yet — they\'ll appear here once customers submit the buy form.</p>';
+    return;
+  }
+  enqs.slice().reverse().forEach(function(e){
+    var row=document.createElement('div');
+    row.className='enq-row';
+    row.innerHTML=
+      '<div class="enq-avatar">'+e.name.charAt(0).toUpperCase()+'</div>'+
+      '<div>'+
+        '<div style="font-weight:600;font-size:14px;margin-bottom:3px">'+escH(e.name)+'</div>'+
+        '<div style="font-size:12px;color:var(--muted);margin-bottom:4px">'+escH(e.phone)+' · '+escH(e.pc)+'</div>'+
+        '<div style="font-size:11px;font-family:monospace;color:var(--muted)">'+new Date(e.ts).toLocaleString()+'</div>'+
+      '</div>'+
+      '<span class="chip chip-green" style="font-size:10px">New</span>';
+    el.appendChild(row);
+  });
+}
+
+/* ══════════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════════ */
+function loadSettings(){
+  var s=JSON.parse(localStorage.getItem(KEY_SETS)||'{}');
+  document.getElementById('set-phone').value=s.phone||'';
+  document.getElementById('set-email').value=s.email||'';
+}
+function saveSettings(){
+  var s={phone:document.getElementById('set-phone').value,email:document.getElementById('set-email').value};
+  localStorage.setItem(KEY_SETS,JSON.stringify(s));
+  showToast('Settings saved');
+}
+function changePw(){
+  var pw=document.getElementById('new-pw').value.trim();
+  if(!pw){ alert('Enter a new password.'); return; }
+  if(pw.length<6){ alert('Password must be at least 6 characters.'); return; }
+  localStorage.setItem(KEY_PW,pw);
+  document.getElementById('new-pw').value='';
+  showToast('Password changed');
+}
+
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+var toastTimer;
+function showToast(msg){
+  clearTimeout(toastTimer);
+  document.getElementById('toast-msg').textContent=msg;
+  document.getElementById('toast').classList.add('show');
+  toastTimer=setTimeout(function(){ document.getElementById('toast').classList.remove('show'); },2800);
+}
+
+/* ══════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════ */
+function escH(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+
+</body>
+</html>

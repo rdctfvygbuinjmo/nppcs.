@@ -1,0 +1,455 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: PC Builder API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: components
+    description: PC component operations
+  - name: builds
+    description: PC build operations
+  - name: prebuilts
+    description: Prebuilt PC operations
+  - name: admin
+    description: Admin operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /components:
+    get:
+      operationId: listComponents
+      tags: [components]
+      summary: List all PC components
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of components
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Component"
+
+  /components/summary:
+    get:
+      operationId: getComponentsSummary
+      tags: [components]
+      summary: Get component count summary by category
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComponentSummary"
+
+  /components/{id}:
+    get:
+      operationId: getComponent
+      tags: [components]
+      summary: Get a specific component
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Component
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Component"
+        "404":
+          description: Not found
+
+  /builds:
+    get:
+      operationId: listBuilds
+      tags: [builds]
+      summary: List all PC builds
+      responses:
+        "200":
+          description: List of builds
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Build"
+    post:
+      operationId: createBuild
+      tags: [builds]
+      summary: Create a new PC build
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BuildInput"
+      responses:
+        "201":
+          description: Created build
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Build"
+
+  /builds/featured:
+    get:
+      operationId: getFeaturedBuilds
+      tags: [builds]
+      summary: Get featured/popular PC builds
+      responses:
+        "200":
+          description: Featured builds
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Build"
+
+  /builds/{id}:
+    get:
+      operationId: getBuild
+      tags: [builds]
+      summary: Get a specific build
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Build
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Build"
+        "404":
+          description: Not found
+
+  /prebuilts:
+    get:
+      operationId: listPrebuilts
+      tags: [prebuilts]
+      summary: List all active prebuilt PCs
+      responses:
+        "200":
+          description: List of prebuilts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prebuilt"
+    post:
+      operationId: createPrebuilt
+      tags: [prebuilts]
+      summary: Create a new prebuilt PC (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrebuiltInput"
+      responses:
+        "201":
+          description: Created prebuilt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prebuilt"
+        "401":
+          description: Unauthorized
+
+  /prebuilts/{id}:
+    get:
+      operationId: getPrebuilt
+      tags: [prebuilts]
+      summary: Get a specific prebuilt PC
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Prebuilt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prebuilt"
+        "404":
+          description: Not found
+    put:
+      operationId: updatePrebuilt
+      tags: [prebuilts]
+      summary: Update a prebuilt PC (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrebuiltInput"
+      responses:
+        "200":
+          description: Updated prebuilt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prebuilt"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not found
+    delete:
+      operationId: deletePrebuilt
+      tags: [prebuilts]
+      summary: Delete a prebuilt PC (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not found
+
+  /admin/verify:
+    post:
+      operationId: verifyAdmin
+      tags: [admin]
+      summary: Verify admin password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminVerifyInput"
+      responses:
+        "200":
+          description: Password correct
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminVerifyResponse"
+        "401":
+          description: Invalid password
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Component:
+      type: object
+      required: [id, name, category, brand, price, specs, imageUrl, inStock]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        brand:
+          type: string
+        price:
+          type: number
+        specs:
+          type: object
+          additionalProperties:
+            type: string
+        imageUrl:
+          type: ["string", "null"]
+        inStock:
+          type: boolean
+        rating:
+          type: ["number", "null"]
+        reviewCount:
+          type: ["integer", "null"]
+
+    ComponentSummary:
+      type: object
+      required: [totalComponents, byCategory]
+      properties:
+        totalComponents:
+          type: integer
+        byCategory:
+          type: array
+          items:
+            type: object
+            required: [category, count]
+            properties:
+              category:
+                type: string
+              count:
+                type: integer
+
+    Build:
+      type: object
+      required: [id, name, description, totalPrice, components, featured, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        totalPrice:
+          type: number
+        components:
+          type: array
+          items:
+            $ref: "#/components/schemas/Component"
+        featured:
+          type: boolean
+        tier:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    BuildInput:
+      type: object
+      required: [name, description, componentIds]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        componentIds:
+          type: array
+          items:
+            type: integer
+
+    PrebuiltSpec:
+      type: object
+      required: [iconName, label, value]
+      properties:
+        iconName:
+          type: string
+        label:
+          type: string
+        value:
+          type: string
+
+    Prebuilt:
+      type: object
+      required: [id, name, tagline, price, currency, highlights, specs, active, displayOrder, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        tagline:
+          type: string
+        price:
+          type: number
+        currency:
+          type: string
+        badge:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        highlights:
+          type: array
+          items:
+            type: string
+        specs:
+          type: array
+          items:
+            $ref: "#/components/schemas/PrebuiltSpec"
+        active:
+          type: boolean
+        displayOrder:
+          type: integer
+        createdAt:
+          type: string
+
+    PrebuiltInput:
+      type: object
+      required: [name, tagline, price, currency, highlights, specs]
+      properties:
+        name:
+          type: string
+        tagline:
+          type: string
+        price:
+          type: number
+        currency:
+          type: string
+        badge:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        highlights:
+          type: array
+          items:
+            type: string
+        specs:
+          type: array
+          items:
+            $ref: "#/components/schemas/PrebuiltSpec"
+        active:
+          type: boolean
+        displayOrder:
+          type: integer
+
+    AdminVerifyInput:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+
+    AdminVerifyResponse:
+      type: object
+      required: [valid, token]
+      properties:
+        valid:
+          type: boolean
+        token:
+          type: string

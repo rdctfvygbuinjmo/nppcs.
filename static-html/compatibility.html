@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CPU × GPU Compatibility — NP PCS</title>
+<meta name="description" content="Check CPU and GPU compatibility. Get a score out of 10 with bottleneck analysis and PSU recommendation."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+<style>
+.compat-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.sel-label{font-size:11px;font-family:monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.result-hidden{display:none}
+.score-bar-row{margin-bottom:16px}
+.score-bar-name{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.score-bar-sub{font-size:11px;color:var(--muted);font-family:monospace}
+.verdict-box{border-radius:8px;padding:16px 20px;margin-bottom:20px;border:1px solid}
+.insight-box{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:20px;margin-top:20px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/><line x1="20" y1="9" x2="22" y2="9"/><line x1="20" y1="14" x2="22" y2="14"/><line x1="2" y1="9" x2="4" y2="9"/><line x1="2" y1="14" x2="4" y2="14"/></svg>
+      NP PCS
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="prebuilts.html">Prebuilt PCs</a>
+      <a href="compatibility.html" class="active">Compatibility</a>
+      <a href="about.html">About</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <a href="admin.html" class="nav-admin" title="Admin"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></a>
+      <a href="prebuilts.html" class="nav-cta">Shop Now</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container" style="padding-top:80px;padding-bottom:24px;text-align:center">
+  <div class="tag" style="margin:0 auto 20px"><span class="tag-dot"></span>Powered by Tom's Hardware &amp; HWU data</div>
+  <h1 style="font-size:52px;font-weight:700;letter-spacing:-.02em;margin-bottom:16px">
+    CPU × GPU <span class="glow">Compatibility</span>
+  </h1>
+  <p style="color:var(--muted);font-size:18px;max-width:520px;margin:0 auto;line-height:1.65">
+    Pick your CPU and GPU. Get an instant compatibility score out of 10 with bottleneck analysis, power balance, and PSU recommendation.
+  </p>
+</div>
+
+<div class="container" style="padding-bottom:80px;max-width:860px">
+
+  <!-- Selectors -->
+  <div class="card" style="padding:32px;margin-bottom:0">
+    <div class="compat-grid">
+      <div>
+        <div class="sel-label">Select CPU</div>
+        <select id="cpu-select" onchange="runCheck()">
+          <option value="">— Choose a CPU —</option>
+        </select>
+      </div>
+      <div>
+        <div class="sel-label">Select GPU</div>
+        <select id="gpu-select" onchange="runCheck()">
+          <option value="">— Choose a GPU —</option>
+        </select>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);text-align:center;font-family:monospace">
+      Scoring: Gaming 50% · Price Balance 30% · Power Balance 20%
+    </p>
+  </div>
+
+  <!-- Results -->
+  <div id="result" class="result-hidden">
+
+    <!-- Verdict banner -->
+    <div id="verdict-box" class="verdict-box" style="margin-top:24px">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <!-- Score ring -->
+        <div class="score-ring-wrap" style="flex-shrink:0">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+            <circle id="score-arc" cx="60" cy="60" r="50" fill="none" stroke="var(--primary)" stroke-width="10"
+              stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" style="transition:stroke-dashoffset .8s ease,stroke .4s"/>
+          </svg>
+          <div class="score-ring-label">
+            <div class="score-number" id="score-num">—</div>
+            <div class="score-denom">/10</div>
+          </div>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <div id="verdict-label" style="font-size:20px;font-weight:600;margin-bottom:6px"></div>
+          <div id="verdict-pair" style="font-size:13px;color:var(--muted);font-family:monospace;margin-bottom:8px"></div>
+          <div id="bottleneck-badge" style="font-size:12px;font-family:monospace;padding:4px 10px;border-radius:4px;display:inline-block"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Score breakdown -->
+    <div class="card" style="padding:28px;margin-top:0">
+      <h3 style="font-size:15px;font-weight:600;margin-bottom:20px;font-family:monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Score Breakdown</h3>
+
+      <div class="score-bar-row">
+        <div class="score-bar-name">
+          <span style="font-weight:500">🎮 Gaming Performance <span style="font-size:11px;color:var(--muted)">(50%)</span></span>
+          <span id="gaming-score" style="font-family:monospace;color:var(--primary)"></span>
+        </div>
+        <div class="score-bar-sub" id="gaming-label"></div>
+        <div class="progress-bar"><div class="progress-fill" id="gaming-bar" style="width:0%"></div></div>
+      </div>
+
+      <div class="score-bar-row">
+        <div class="score-bar-name">
+          <span style="font-weight:500">💰 Price Balance <span style="font-size:11px;color:var(--muted)">(30%)</span></span>
+          <span id="price-score" style="font-family:monospace;color:var(--primary)"></span>
+        </div>
+        <div class="score-bar-sub" id="price-label"></div>
+        <div class="progress-bar"><div class="progress-fill" id="price-bar" style="width:0%"></div></div>
+      </div>
+
+      <div class="score-bar-row" style="margin-bottom:0">
+        <div class="score-bar-name">
+          <span style="font-weight:500">⚡ Power Balance <span style="font-size:11px;color:var(--muted)">(20%)</span></span>
+          <span id="power-score" style="font-family:monospace;color:var(--primary)"></span>
+        </div>
+        <div class="score-bar-sub" id="power-label"></div>
+        <div class="progress-bar"><div class="progress-fill" id="power-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- PSU + Notes -->
+    <div class="card" style="padding:28px;margin-top:16px">
+      <div style="display:flex;flex-wrap:wrap;gap:24px">
+        <div style="flex:1;min-width:180px">
+          <div class="label">Recommended PSU</div>
+          <div id="psu-val" style="font-size:22px;font-weight:600;color:var(--primary);font-family:monospace"></div>
+          <div id="psu-sub" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
+        </div>
+        <div id="note-box" style="flex:2;min-width:200px;display:none">
+          <div class="label">Benchmark Insight</div>
+          <p id="note-text" style="font-size:13px;color:var(--muted);line-height:1.65"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer-wrap">
+  <div class="footer">
+    <div class="footer-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>NP PCS</div>
+    <div class="footer-links"><a href="prebuilts.html">Prebuilt PCs</a><a href="compatibility.html">Compatibility</a><a href="about.html">About</a></div>
+    <div class="footer-copy">© 2026 NP PCS — Thailand</div>
+  </div>
+</div>
+
+<script>
+const CPUS = [
+  // Tier 5 — Gaming Elite
+  {id:'r7-9800x3d',name:'AMD Ryzen 7 9800X3D',tier:5,vcache:true,tdp:120,price:17000,group:'AMD Ryzen 9000 Series'},
+  {id:'r9-9950x3d',name:'AMD Ryzen 9 9950X3D',tier:5,vcache:true,tdp:170,price:32000,group:'AMD Ryzen 9000 Series'},
+  {id:'r7-7800x3d',name:'AMD Ryzen 7 7800X3D',tier:5,vcache:true,tdp:120,price:13500,group:'AMD Ryzen 7000 Series'},
+  {id:'r9-7950x3d',name:'AMD Ryzen 9 7950X3D',tier:5,vcache:true,tdp:120,price:28000,group:'AMD Ryzen 7000 Series'},
+  // Tier 4 — High Performance
+  {id:'r9-9950x',name:'AMD Ryzen 9 9950X',tier:4,vcache:false,tdp:170,price:25000,group:'AMD Ryzen 9000 Series'},
+  {id:'r7-9700x',name:'AMD Ryzen 7 9700X',tier:4,vcache:false,tdp:65,price:12000,group:'AMD Ryzen 9000 Series'},
+  {id:'r5-9600x',name:'AMD Ryzen 5 9600X',tier:4,vcache:false,tdp:65,price:9000,group:'AMD Ryzen 9000 Series'},
+  {id:'r5-7800x3d-v',name:'AMD Ryzen 5 5800X3D',tier:4,vcache:true,tdp:105,price:9500,group:'AMD Ryzen 5000 Series'},
+  {id:'i9-14900k',name:'Intel Core i9-14900K',tier:4,vcache:false,tdp:253,price:20000,group:'Intel Core 14th Gen'},
+  {id:'i7-14700k',name:'Intel Core i7-14700K',tier:4,vcache:false,tdp:253,price:15000,group:'Intel Core 14th Gen'},
+  // Tier 3 — Solid Mid-Range
+  {id:'r7-9600x',name:'AMD Ryzen 7 7700X',tier:3,vcache:false,tdp:105,price:9500,group:'AMD Ryzen 7000 Series'},
+  {id:'r5-7600x',name:'AMD Ryzen 5 7600X',tier:3,vcache:false,tdp:105,price:7500,group:'AMD Ryzen 7000 Series'},
+  {id:'r5-7600',name:'AMD Ryzen 5 7600',tier:3,vcache:false,tdp:65,price:6800,group:'AMD Ryzen 7000 Series'},
+  {id:'i7-14700',name:'Intel Core i7-14700',tier:3,vcache:false,tdp:219,price:12000,group:'Intel Core 14th Gen'},
+  {id:'i5-14600k',name:'Intel Core i5-14600KF',tier:3,vcache:false,tdp:181,price:9500,group:'Intel Core 14th Gen'},
+  {id:'i5-14400f',name:'Intel Core i5-14400F',tier:3,vcache:false,tdp:148,price:6500,group:'Intel Core 14th Gen'},
+  // Tier 2 — Budget
+  {id:'r5-5600x',name:'AMD Ryzen 5 5600X',tier:2,vcache:false,tdp:65,price:5000,group:'AMD Ryzen 5000 Series'},
+  {id:'r5-5600',name:'AMD Ryzen 5 5600',tier:2,vcache:false,tdp:65,price:4200,group:'AMD Ryzen 5000 Series'},
+  {id:'i3-14100f',name:'Intel Core i3-14100F',tier:2,vcache:false,tdp:110,price:3500,group:'Intel Core 14th Gen'},
+  // Tier 1 — Entry
+  {id:'r3-4100',name:'AMD Ryzen 3 4100',tier:1,vcache:false,tdp:65,price:2800,group:'AMD Ryzen 5000 Series'},
+  {id:'i3-12100f',name:'Intel Core i3-12100F',tier:1,vcache:false,tdp:89,price:3000,group:'Intel Core 12th Gen'},
+];
+
+const GPUS = [
+  // Tier 5 — Flagship
+  {id:'rtx5090',name:'NVIDIA RTX 5090',tier:5,tdp:575,price:95000,group:'NVIDIA RTX 50 Series'},
+  {id:'rtx5080',name:'NVIDIA RTX 5080',tier:5,tdp:360,price:55000,group:'NVIDIA RTX 50 Series'},
+  {id:'rtx4090',name:'NVIDIA RTX 4090',tier:5,tdp:450,price:70000,group:'NVIDIA RTX 40 Series'},
+  {id:'rx9070xt',name:'AMD Radeon RX 9070 XT',tier:5,tdp:304,price:28000,group:'AMD Radeon RX 9000 Series'},
+  // Tier 4 — High-End
+  {id:'rtx5070ti',name:'NVIDIA RTX 5070 Ti',tier:4,tdp:300,price:38000,group:'NVIDIA RTX 50 Series'},
+  {id:'rtx5070',name:'NVIDIA RTX 5070',tier:4,tdp:250,price:28000,group:'NVIDIA RTX 50 Series'},
+  {id:'rtx4080s',name:'NVIDIA RTX 4080 Super',tier:4,tdp:320,price:42000,group:'NVIDIA RTX 40 Series'},
+  {id:'rtx4080',name:'NVIDIA RTX 4080',tier:4,tdp:320,price:38000,group:'NVIDIA RTX 40 Series'},
+  {id:'rtx4070tis',name:'NVIDIA RTX 4070 Ti Super',tier:4,tdp:285,price:30000,group:'NVIDIA RTX 40 Series'},
+  {id:'rx9070',name:'AMD Radeon RX 9070',tier:4,tdp:220,price:22000,group:'AMD Radeon RX 9000 Series'},
+  {id:'rx7900xtx',name:'AMD Radeon RX 7900 XTX',tier:4,tdp:355,price:32000,group:'AMD Radeon RX 7000 Series'},
+  // Tier 3 — Mid-Range
+  {id:'rtx4070s',name:'NVIDIA RTX 4070 Super',tier:3,tdp:220,price:22000,group:'NVIDIA RTX 40 Series'},
+  {id:'rtx4070',name:'NVIDIA RTX 4070',tier:3,tdp:200,price:18000,group:'NVIDIA RTX 40 Series'},
+  {id:'rtx5060ti',name:'NVIDIA RTX 5060 Ti',tier:3,tdp:180,price:16000,group:'NVIDIA RTX 50 Series'},
+  {id:'rx7800xt',name:'AMD Radeon RX 7800 XT',tier:3,tdp:263,price:15000,group:'AMD Radeon RX 7000 Series'},
+  {id:'rx7700xt',name:'AMD Radeon RX 7700 XT',tier:3,tdp:245,price:12500,group:'AMD Radeon RX 7000 Series'},
+  // Tier 2 — Budget
+  {id:'rtx4060ti',name:'NVIDIA RTX 4060 Ti',tier:2,tdp:165,price:14000,group:'NVIDIA RTX 40 Series'},
+  {id:'rtx4060',name:'NVIDIA RTX 4060',tier:2,tdp:115,price:10000,group:'NVIDIA RTX 40 Series'},
+  {id:'rx7600xt',name:'AMD Radeon RX 7600 XT',tier:2,tdp:190,price:9000,group:'AMD Radeon RX 7000 Series'},
+  {id:'rx7600',name:'AMD Radeon RX 7600',tier:2,tdp:165,price:7500,group:'AMD Radeon RX 7000 Series'},
+  // Tier 1 — Entry
+  {id:'rtx3060',name:'NVIDIA RTX 3060',tier:1,tdp:170,price:7000,group:'NVIDIA RTX 30 Series'},
+  {id:'rx6600',name:'AMD Radeon RX 6600',tier:1,tdp:132,price:6000,group:'AMD Radeon RX 6000 Series'},
+];
+
+const COMBO_NOTES = {
+  'r7-9800x3d+rtx5090':'The #1 gaming build. Tom\'s Hardware, HWU, and GN all confirm this is the fastest gaming rig you can build — minimal bottleneck even at 1080p.',
+  'r7-9800x3d+rtx4090':'Tom\'s Hardware Best Gaming CPU pick paired with the best last-gen GPU. GN calls this "essentially bottleneck-free at 1440p and 4K."',
+  'r7-7800x3d+rtx4090':'The combo that dominated 2023 benchmarks. Hardware Unboxed found <2% CPU bottleneck at 1440p.',
+  'r7-9800x3d+rx9070xt':'Great value flagship build. HWU\'s value pick GPU with the best gaming CPU — excellent 1440p and capable 4K.',
+  'r5-7600x+rx7700xt':'The Copper King combo. Tom\'s Hardware recommends this tier for 1080p/1440p gaming — balanced price and performance.',
+  'i9-14900k+rtx4090':'Extreme productivity + gaming powerhouse. GN noted the i9-14900K runs hot but delivers in CPU-heavy workloads.',
+  'r5-5800x3d+rtx4070s':'Older V-Cache CPU still punches above its weight. HWU found it nearly matches 13th/14th gen Intel in gaming.',
+};
+
+// Populate selects
+function populateSelects(){
+  const cpuSel=document.getElementById('cpu-select');
+  const gpuSel=document.getElementById('gpu-select');
+  let lastGroup='';
+  CPUS.forEach(cpu=>{
+    if(cpu.group!==lastGroup){
+      cpuSel.appendChild(Object.assign(document.createElement('optgroup'),{label:cpu.group}));
+      lastGroup=cpu.group;
+    }
+    const opt=document.createElement('option');
+    opt.value=cpu.id; opt.textContent=cpu.name;
+    cpuSel.lastElementChild.appendChild(opt);
+  });
+  lastGroup='';
+  GPUS.forEach(gpu=>{
+    if(gpu.group!==lastGroup){
+      gpuSel.appendChild(Object.assign(document.createElement('optgroup'),{label:gpu.group}));
+      lastGroup=gpu.group;
+    }
+    const opt=document.createElement('option');
+    opt.value=gpu.id; opt.textContent=gpu.name;
+    gpuSel.lastElementChild.appendChild(opt);
+  });
+}
+
+function runCheck(){
+  const cpuId=document.getElementById('cpu-select').value;
+  const gpuId=document.getElementById('gpu-select').value;
+  if(!cpuId||!gpuId){document.getElementById('result').classList.add('result-hidden');return;}
+  const cpu=CPUS.find(c=>c.id===cpuId);
+  const gpu=GPUS.find(g=>g.id===gpuId);
+  const score=calcScore(cpu,gpu);
+  showResult(cpu,gpu,score);
+}
+
+function calcScore(cpu,gpu){
+  // Gaming score
+  const effCpuTier=cpu.vcache?Math.min(cpu.tier+1,5):cpu.tier;
+  const tierDiff=Math.abs(effCpuTier-gpu.tier);
+  let gamingScore,bottleneckPct;
+  if(tierDiff===0){gamingScore=cpu.vcache?10:9.5;bottleneckPct=cpu.vcache?1:3;}
+  else if(tierDiff===1){gamingScore=8;bottleneckPct=12;}
+  else if(tierDiff===2){gamingScore=6;bottleneckPct=25;}
+  else if(tierDiff===3){gamingScore=4;bottleneckPct=40;}
+  else{gamingScore=2;bottleneckPct=60;}
+  // Penalise if CPU is the bottleneck vs GPU
+  if(effCpuTier<gpu.tier)gamingScore=Math.max(gamingScore-1,0);
+
+  // Price score
+  const ratio=gpu.price/cpu.price;
+  const gpuTier=gpu.tier;
+  const idealRange=gpuTier>=4?[1.5,8]:(gpuTier===3?[1.5,5]:[1,4]);
+  const acceptRange=gpuTier>=4?[1,14]:(gpuTier===3?[0.8,8]:[0.6,7]);
+  let priceScore,priceLabel;
+  if(ratio>=idealRange[0]&&ratio<=idealRange[1]){priceScore=10;priceLabel='Well Balanced';}
+  else if(ratio>=acceptRange[0]&&ratio<=acceptRange[1]){priceScore=7;priceLabel='Acceptable';}
+  else if(ratio<acceptRange[0]){priceScore=4;priceLabel='GPU too cheap for this CPU';}
+  else{priceScore=5;priceLabel='GPU very expensive vs CPU';}
+
+  // Power score
+  const totalTdp=cpu.tdp+gpu.tdp;
+  const gpuPct=gpu.tdp/totalTdp;
+  const idealPwr=gpuTier>=4?[0.7,0.9]:[0.6,0.85];
+  let powerScore,powerLabel;
+  if(gpuPct>=idealPwr[0]&&gpuPct<=idealPwr[1]){powerScore=10;powerLabel='Balanced';}
+  else if(gpuPct<idealPwr[0]){powerScore=7;powerLabel='CPU-heavy system';}
+  else{powerScore=7;powerLabel='GPU-dominant (normal for high-end)';}
+  const recPsu=Math.ceil(totalTdp*1.3/50)*50;
+
+  // Total
+  const total=Math.round((gamingScore*0.5+priceScore*0.3+powerScore*0.2)*10)/10;
+  let verdict,verdictColor;
+  if(total>=9){verdict='Excellent pairing';verdictColor='#4ade80';}
+  else if(total>=7){verdict='Good pairing';verdictColor='#86efac';}
+  else if(total>=5){verdict='Decent — some compromise';verdictColor='#facc15';}
+  else if(total>=3){verdict='Significant bottleneck';verdictColor='#fb923c';}
+  else{verdict='Severe mismatch';verdictColor='#f87171';}
+
+  return{gamingScore,priceScore,powerScore,total,bottleneckPct,priceLabel,powerLabel,recPsu,verdict,verdictColor};
+}
+
+function showResult(cpu,gpu,s){
+  document.getElementById('result').classList.remove('result-hidden');
+  document.getElementById('score-num').textContent=s.total;
+  // Arc
+  const circ=314;
+  document.getElementById('score-arc').style.strokeDashoffset=circ*(1-s.total/10);
+  document.getElementById('score-arc').style.stroke=s.verdictColor;
+  document.getElementById('verdict-label').textContent=s.verdict;
+  document.getElementById('verdict-label').style.color=s.verdictColor;
+  document.getElementById('verdict-pair').textContent=cpu.name+' + '+gpu.name;
+  const bb=document.getElementById('bottleneck-badge');
+  bb.textContent='~'+s.bottleneckPct+'% bottleneck';
+  bb.style.background=s.bottleneckPct<=5?'rgba(74,222,128,.12)':s.bottleneckPct<=20?'rgba(250,204,21,.12)':'rgba(248,113,113,.12)';
+  bb.style.color=s.bottleneckPct<=5?'#4ade80':s.bottleneckPct<=20?'#facc15':'#f87171';
+  bb.style.border='1px solid '+bb.style.color.replace(')',',0.3)').replace('rgb','rgba');
+  // Verdict box border
+  const vb=document.getElementById('verdict-box');
+  vb.style.borderColor=s.verdictColor.replace(')',',0.3)').replace('#','rgba(').replace(/([a-f0-9]{2})/gi,(m)=>parseInt(m,16)+',');
+  vb.style.background=s.verdictColor.replace(')',',0.06)').replace('#','rgba(').replace(/([a-f0-9]{2})/gi,(m)=>parseInt(m,16)+',');
+  // Bars
+  function setBar(id,score,barId,labelId,label){
+    document.getElementById(id).textContent=score+'/10';
+    document.getElementById(barId).style.width=(score*10)+'%';
+    document.getElementById(labelId).textContent=label;
+  }
+  setBar('gaming-score',s.gamingScore,'gaming-bar','gaming-label','Tier match analysis based on Tom\'s Hardware gaming benchmarks');
+  setBar('price-score',s.priceScore,'price-bar','price-label',s.priceLabel);
+  setBar('power-score',s.powerScore,'power-bar','power-label',s.powerLabel);
+  // PSU
+  document.getElementById('psu-val').textContent=s.recPsu+'W';
+  document.getElementById('psu-sub').textContent='Minimum recommended (CPU '+cpu.tdp+'W + GPU '+gpu.tdp+'W + 30% headroom)';
+  // Note
+  const noteKey=cpu.id+'+'+gpu.id;
+  const note=COMBO_NOTES[noteKey];
+  const noteBox=document.getElementById('note-box');
+  if(note){noteBox.style.display='';document.getElementById('note-text').textContent=note;}
+  else{noteBox.style.display='none';}
+}
+
+populateSelects();
+</script>
+</body>
+</html>
